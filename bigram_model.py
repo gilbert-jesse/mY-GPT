@@ -4,25 +4,36 @@ from torch.nn import functional as F
 from block import Block
 from multihead import MultiHeadAttention
 from Feed_Forward import FeedForward
+import numpy as np
 
 torch.manual_seed(1337)
 device = "cuda" if torch.cuda.is_available else "cpu"
 
 class BiagramLanguageModel(nn.Module):
 
-    def __init__(self, vocab_size, n_embd, block_size, head_size):
+    def __init__(self, vocab_size, n_embd, block_size, n_head, n_layer, dropout):
         super().__init__()
+        head_size  = n_embd // n_head
         self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
         self.position_embedding_table = nn.Embedding(block_size, n_embd)
         self.blocks = nn.Sequential(
-            Block(n_embd, n_head=4, block_size=block_size),
-            Block(n_embd, n_head=4, block_size=block_size),
-            Block(n_embd, n_head=4, block_size=block_size),
-
+            *[
+                Block(
+                    n_head=n_head,
+                    n_embd=n_embd,
+                    head_size=head_size,
+                    block_size=block_size,
+                    dropout=dropout
+                )
+                for _ in range(n_layer)
+            ]
         )
-
+        self.ln_f = nn.LayerNorm(n_embd)
         self.lm_head = nn.Linear(n_embd, vocab_size)
         self.block_size=block_size
+        self.n_head = n_head
+        self.n_layer = n_layer
+
 
     def forward(self, idx, targets=None):
 
@@ -32,6 +43,7 @@ class BiagramLanguageModel(nn.Module):
         tok_emb = self.token_embedding_table(idx) # (B, T, C)
         pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device)) #(T, C)
         x = tok_emb + pos_emb # (B, T, C)
+        x = self.ln_f(x) # (B, T, C)
         x = self.blocks(x) # (B, T, C)
         logits = self.lm_head(x) # (B, T, Vocab_size)
 

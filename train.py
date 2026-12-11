@@ -6,11 +6,16 @@ from bigram_model import BiagramLanguageModel
 filepath = "C:/Users/sd809918/Downloads/Project_code/WhatsApp_Chat/_chat.txt"
 device = "cuda" if torch.cuda.is_available() else "cpu"
 eval_iters = 200
+batch_size = 64
+block_size = 256 # what is the maximum context length for prediction?
 max_iter = 5000
 eval_interval = 500
-learning_rate = 1e-3
-n_embd = 32
-head_size=32
+learning_rate = 3e-4
+n_embd = 384
+n_layer = 6
+n_head = 6
+dropout = 0.2
+
 
 
 data, encode, decode, vocab_size = tokenizer(filepath)
@@ -21,8 +26,8 @@ val_data = data[n:]
 
 
 torch.manual_seed(1337)
-batch_size = 4 # how many independent sequences will we process in parallel?
-block_size = 8 # what is the maximum context length for prediction?
+# batch_size = 4 # how many independent sequences will we process in parallel?
+
 
 def get_batch(split):
     # generate a small batch of data of inputs x and targets y
@@ -49,13 +54,13 @@ def estimate_loss():
 
 
 
-model = BiagramLanguageModel(vocab_size, n_embd, block_size, head_size)
+model = BiagramLanguageModel(vocab_size, n_embd, block_size, n_head, n_layer, dropout)
 model = model.to(device)
 
 # create a PyTorch optimizer
 optimizer  = torch.optim.AdamW(model.parameters(), lr=learning_rate)
 
-batch_size = 32
+
 for iter in range(max_iter):
 
     if iter % eval_interval == 0:
