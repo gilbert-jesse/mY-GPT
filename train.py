@@ -1,19 +1,20 @@
 from tokenization import tokenizer
 import torch
 from bigram_model import BiagramLanguageModel
+from time import perf_counter
 
 
 filepath = "C:/Users/sd809918/Downloads/Project_code/WhatsApp_Chat/_chat.txt"
 device = "cuda" if torch.cuda.is_available() else "cpu"
-eval_iters = 200
-batch_size = 64
-block_size = 256 # what is the maximum context length for prediction?
-max_iter = 5000
-eval_interval = 500
-learning_rate = 3e-4
-n_embd = 384
-n_layer = 6
-n_head = 6
+eval_iters = 5
+batch_size = 8
+block_size = 64 # what is the maximum context length for prediction?
+max_iter = 50
+eval_interval = 25
+learning_rate = 1e-4
+n_embd = 96
+n_layer = 2
+n_head = 4
 dropout = 0.2
 
 
@@ -73,6 +74,8 @@ for iter in range(max_iter):
     optimizer.zero_grad(set_to_none=True)
     loss.backward()
     optimizer.step()
+
+
 
 
 context = torch.zeros((1, 1), dtype=torch.long, device=device)
