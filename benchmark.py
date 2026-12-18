@@ -11,15 +11,15 @@ torch.manual_seed(1337)
 device = os.environ.get("BENCH_DEVICE", "cpu").lower()
 
 vocab_size = 160
-batch_size = 4
-block_size = 64
-n_embd = 96
+batch_size = 8
+block_size = 128
+n_embd = 192
 n_head = 4
-n_layer = 2
+n_layer = 4
 dropout = 0.0
 
-warmup_steps = 20
-measured_steps = 500
+warmup_steps = 10
+measured_steps = 100
 
 if device == "cuda" and not torch.cuda.is_available():
     raise RuntimeError("CUDA not available")
