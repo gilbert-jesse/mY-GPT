@@ -3,6 +3,7 @@ import time
 import torch
 
 from bigram_model import BiagramLanguageModel
+from torch.profiler import profile, record_function, ProfilerActivity
 
 
 # 1. Configuration
@@ -11,7 +12,7 @@ torch.manual_seed(1337)
 device = os.environ.get("BENCH_DEVICE", "cpu").lower()
 
 vocab_size = 160
-batch_size = 8
+batch_size = 1
 block_size = 128
 n_embd = 192
 n_head = 4
@@ -86,3 +87,23 @@ print(f"Final loss: {loss.item():.4f}")
 if device == "cuda":
     memory = torch.cuda.max_memory_allocated() / 1024**2
     print(f"Peak GPU tensor memory: {memory:.2f} MiB")
+
+if device == "cuda":
+    with profile(
+        activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA],
+        record_shapes=True,
+    ) as prof:
+        for _ in range(3):
+            loss = train_step()
+    print("GPU profiling results:")
+
+    gpu_table_str = prof.key_averages().table(sort_by="self_cuda_time_total", row_limit=15)
+
+    with open("gpt_profile_gpu.txt", "w") as f:
+        f.write(gpu_table_str)
+
+    cpu_table_str = prof.key_averages().table(sort_by="self_cpu_time_total", row_limit=15)
+    with open("gpt_profile_cpu.txt", "w") as f:
+        f.write(cpu_table_str)
+
+    prof.export_chrome_trace("gpt_trace.json")
