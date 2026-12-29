@@ -3,7 +3,11 @@ import time
 import torch
 
 from bigram_model import BiagramLanguageModel
+<<<<<<< HEAD
 from torch.profiler import profile, record_function, ProfilerActivity
+=======
+from torch.profiler import profiler, ProfilerActivity
+>>>>>>> a570e8a (Updated the multihead for  better parallelization on the gpu)
 
 
 # 1. Configuration
@@ -12,7 +16,11 @@ torch.manual_seed(1337)
 device = os.environ.get("BENCH_DEVICE", "cpu").lower()
 
 vocab_size = 160
+<<<<<<< HEAD
 batch_size = 1
+=======
+batch_size = 32
+>>>>>>> a570e8a (Updated the multihead for  better parallelization on the gpu)
 block_size = 128
 n_embd = 192
 n_head = 4
