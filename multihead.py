@@ -12,7 +12,7 @@ class MultiHeadAttention(nn.Module):
         self.head_size =  head_size
         self.n_embd = n_embd
         self.n_heads = n_heads
-        self.embeds = nn.Linear(n_embd, 3 * (n_heads * head_size))
+        self.embeds = nn.Linear(n_embd, 3 * (n_heads * head_size), bias=False)
         #self.heads = nn.ModuleList(Head(head_size, n_embd, block_size, dropout) for _ in range(n_heads))
         self.proj = nn.Linear(n_embd, n_embd)
         self.register_buffer('tril', torch.tril(torch.ones(block_size, block_size)))
@@ -21,7 +21,7 @@ class MultiHeadAttention(nn.Module):
     def c_atten(self, x):
         qkv = self.embeds(x)
         B, T, _ = qkv.shape
-        q, k, v = qkv.split(self.n_embd, dim=-1)
+        q, k, v = qkv.chunk(3, dim=-1)
         q = q.view(B, T, self.n_heads, self.head_size).transpose(1, 2)
         k = k.view(B, T, self.n_heads, self.head_size).transpose(1, 2)
         v = v.view(B, T, self.n_heads, self.head_size).transpose(1, 2)
